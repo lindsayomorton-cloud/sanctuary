@@ -1,13 +1,15 @@
 // First-visit guided tips. Each tour runs once, when its trigger element first appears.
 (function () {
+  if (window.SanctuaryGuide) return; // the page loader can run this file twice; keep one copy
   const KEY = 'sanctuary-guide-seen', OFF = 'sanctuary-guide-off';
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  const shown = (el) => { for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || +cs.opacity < 0.9) return false; } return true; };
+  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && shown(el); };
   const q = (sel) => [].slice.call(document.querySelectorAll(sel)).find(visible);
 
   const TOURS = [
-    { id:'home', when:'[aria-label^="Enter "]', delay:6200, steps:[
+    { id:'home', when:'[aria-label^="Enter "]', delay:1800, steps:[
       { sel:'[aria-label^="Enter "]', title:'Your decks', body:'Click a deck to see its top card.\nThe larger deck needs you most.' },
       { sel:'[aria-label^="Today"]', title:'Today’s sky', body:'Click for the moon phase and today’s signs.' },
       { sel:'[aria-label^="Visit"]', title:'The altar', body:'Each card you finish earns a stone.\nClick to see them all.' },

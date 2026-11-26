@@ -751,17 +751,6 @@
                       <sc-if value="{{ preview.isHome }}" hint-placeholder-val="{{ false }}">
                         <img src="{{ preview.coverSrc }}" alt="" style="display:block; width:100%; height:100%; object-fit:cover; object-position:center center;">
                       </sc-if>
-                          <path d="M86 230 L150 176 L214 230 V292 H86 Z" fill="#2a0d1c" fill-opacity=".85" stroke="#ffd9a8" stroke-opacity=".62" stroke-width="1.1"/>
-                          <path d="M78 232 L150 172 L222 232" stroke="#ffd9a8" stroke-opacity=".45" fill="none"/>
-                          <rect x="112" y="242" width="20" height="20" fill="#ffcf94" fill-opacity=".62"/>
-                          <rect x="168" y="242" width="20" height="20" fill="#ffcf94" fill-opacity=".5"/>
-                          <path d="M140 292 v-24 h20 v24" fill="#ffcf94" fill-opacity=".28" stroke="#ffd9a8" stroke-opacity=".5"/>
-                          <path d="M62 214 q18 -20 14 -46 q14 18 30 20 M238 214 q-18 -20 -14 -46 q-14 18 -30 20" stroke="#e79bb0" stroke-opacity=".42" fill="none"/>
-                          <path d="M56 292 q46 -14 94 -14 q48 0 94 14" stroke="#ffd9a8" stroke-opacity=".26" fill="none"/>
-                          <g fill="#ffeacd" fill-opacity=".7"><circle cx="88" cy="88" r="1.7"/><circle cx="216" cy="98" r="1.5"/><circle cx="240" cy="150" r="1.4"/><circle cx="60" cy="150" r="1.5"/></g>
-                          <path d="M0 336 q150 -30 300 0 v144 H0 z" fill="#1A0F1D" fill-opacity=".7"/>
-                        </svg>
-                      </sc-if>
               </div>
               <div style="position:absolute; inset:9px; border-radius:12px; box-shadow:inset 0 0 0 1px rgba(255,226,240,.3), inset 0 0 0 4px rgba(255,226,240,.08); pointer-events:none;"></div>
 
@@ -841,6 +830,7 @@
 
         </div>
       </div>
+    </sc-if>
 
     <!-- ============ ALL DECKS ============ -->
     <sc-if value="{{ isAll }}">
@@ -3083,7 +3073,7 @@ class Component extends DCLogic {
     this.later(() => { this.spawnIntroSparkles(); this.setState({ preIntro:false }); }, 500);
     this.later(() => this.setState({ chamberWordsIn:true }), 900);
     this.later(() => this.setState({ preIntroMounted:false }), 1500);
-    this.later(() => this.setState({ chamberIntro:false }), 5200);
+    this.later(() => this.setState({ chamberIntro:false }), 3800);
     try { const a = localStorage.getItem('sanctuary-altar'); if (a) this.setState({ altarPos: JSON.parse(a) }); } catch (e) { console.warn('[sanctuary] storage', e); }
     this._tick = setInterval(() => { if (this.state.openedAt) this.forceUpdate(); }, 1000);
     this._key = (e) => {
@@ -3598,7 +3588,7 @@ class Component extends DCLogic {
         (lo ? '.60' : (s.focusDeck ? '.42' : s.idleDim ? '.4' : '.28')) + ');',
       chamberOrbWrapStyle: 'position:absolute; z-index:6; left:50%; bottom:clamp(0px,1vh,12px); transform-origin:50% 100%; transform:translateX(-50%) translateY(' + (s.chamberIntro ? 'calc(-50vh + 60px)' : '0') + ') scale(' + (s.chamberIntro ? '1.55' : '.82') + '); opacity:' + (s.chamberWordsIn ? '1' : '0') + '; transition:transform 2.3s cubic-bezier(.22,.75,.2,1) .15s, opacity .7s ease;',
       chamberWelcomeStyle: 'position:fixed; left:50%; top:calc(50% + 30px); transform:translateX(-50%); width:min(560px,86vw); text-align:center; pointer-events:none; z-index:3; transition:opacity .7s ease; opacity:' + (s.chamberWordsIn && s.chamberIntro ? '1' : '0') + ';',
-      chamberContentStyle: 'transition:opacity 1.8s ease ' + (s.chamberIntro ? '0s' : '2.4s') + '; opacity:' + (s.chamberIntro ? '0' : '1') + '; pointer-events:' + (s.chamberIntro ? 'none' : 'auto') + ';',
+      chamberContentStyle: 'transition:opacity 1.8s ease ' + (s.chamberIntro ? '0s' : '1.4s') + '; opacity:' + (s.chamberIntro ? '0' : '1') + '; pointer-events:' + (s.chamberIntro ? 'none' : 'auto') + ';',
       chamberDeckRowStyle: 'flex:1 1 auto; min-height:246px; display:flex; align-items:flex-end; justify-content:center; gap:clamp(14px,3.4vw,52px); padding:clamp(96px,15vh,140px) clamp(8px,2vw,24px) clamp(10px,2vh,20px); pointer-events:' + (s.chamberIntro ? 'none' : 'auto') + ';',
       chamberShadowStyle: 'position:absolute; left:50%; bottom:16%; width:min(1100px,94vw); height:56%; transform:translateX(-50%); pointer-events:none; background:radial-gradient(60% 62% at 50% 46%, rgba(26,15,29,.65), rgba(26,15,29,0) 74%);',
       aiOrbLine1: s.paused ? 'AI paused' : s.workingDone ? 'A result is ready' : s.working ? 'AI is working' : 'Your world is up to date',

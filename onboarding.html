@@ -428,6 +428,10 @@
     </div>
   </sc-if>
 
+  <sc-if value="{{ showSkip }}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{ finish }}" aria-label="Skip setup and go straight to Sanctuary" style="position:fixed; top:clamp(12px,2.4vh,22px); right:clamp(12px,2.4vw,28px); z-index:26; font-family:inherit; font-size:14.5px; font-weight:600; min-height:44px; padding:0 18px; border-radius:999px; background:rgba(26,15,29,.55); color:#FFF8EF; border:1px solid rgba(255,240,248,.35); cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);" style-hover="background:rgba(26,15,29,.8); border-color:rgba(255,240,248,.7)">Skip setup →</button>
+  </sc-if>
+
   <sc-if value="{{ showJumps }}" hint-placeholder-val="{{ false }}">
   <div style="position:fixed; left:12px; bottom:12px; z-index:25; display:flex; flex-wrap:wrap; align-items:center; gap:6px; max-width:calc(100vw - 24px); padding:6px 8px; border-radius:12px; background:rgba(255,248,239,.94); box-shadow:0 8px 22px rgba(0,0,0,.35);">
     <span style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:15.5px; color:#4E3B43; padding:0 4px;">Preview</span>
@@ -811,7 +815,7 @@ class Component extends DCLogic {
         { k:'Buffer', v: (BUFFERS.find(b => b.v === s.buffer) || {}).label },
         { k:'Motion', v: { full:'Full', gentle:'Gentle', still:'Still' }[s.motion] + (s.sound ? ', with soft sounds' : '') }
       ],
-      finish: this.finish, leaving: s.leaving, showJumps: !QUICK,
+      finish: this.finish, leaving: s.leaving, showJumps: !QUICK, showSkip: QUICK && key !== 'ready' && !s.leaving,
       jumps: STEP_LABELS.map((l, i) => ({ label:l, go: () => this.go(i),
         style:'font-family:inherit; font-size:14px; min-height:32px; padding:0 10px; border-radius:999px; cursor:pointer; border:none; background:' + (i === s.step ? '#241A20' : 'transparent') + '; color:' + (i === s.step ? '#FFF8EF' : '#241A20') + ';' }))
     };
