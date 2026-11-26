@@ -5,7 +5,10 @@
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const shown = (el) => { for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.display === 'none' || +cs.opacity < 0.9) return false; } return true; };
-  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && shown(el); };
+  // ...and not covered by another view (the home view stays mounted behind decks and the stone ceremony).
+  const onTop = (el, r) => { const x = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+    const hit = document.elementFromPoint(x, y); return !!hit && (hit === el || el.contains(hit) || !!hit.closest('[data-guide-layer]')); };
+  const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && shown(el) && onTop(el, r); };
   const q = (sel) => [].slice.call(document.querySelectorAll(sel)).find(visible);
 
   const TOURS = [
@@ -53,7 +56,6 @@
     tip.style.cssText = 'position:fixed; width:min(340px,calc(100vw - 32px)); box-sizing:border-box; padding:20px 22px 18px; border-radius:20px; background:#FFFCF6; color:#241A20; box-shadow:0 24px 60px rgba(10,4,12,.5), 0 0 0 1px rgba(36,26,32,.08); pointer-events:auto; font-family:var(--font-body, inherit); opacity:0;';
     layer.append(ring, tip);
     document.body.append(layer);
-    if (!document.getElementById('guide-pause-css')) { const st = document.createElement('style'); st.id = 'guide-pause-css'; st.textContent = 'body.guide-on *:not([data-guide-layer]):not([data-guide-layer] *), body.guide-on *::before, body.guide-on *::after { animation-play-state: paused !important; }'; document.head.append(st); }
     document.body.classList.add('guide-on');
     document.querySelectorAll('video').forEach(v => { if (!v.paused) { v.pause(); v.dataset.guidePaused = '1'; } });
     const follow = () => { if (!layer) return; place(); layer._raf = requestAnimationFrame(follow); }; layer._raf = requestAnimationFrame(follow);
@@ -99,7 +101,7 @@
   }
   function place() {
     if (!active || !tip) return;
-    const s = active.steps[active.i], el = s && q(s.sel); if (!el) return;
+    const s = active.steps[active.i], el = s && q(s.sel); if (!el) { finish(false); return; } // target left the screen: close quietly, show again later
     const r = el.getBoundingClientRect(), pad = 8;
     Object.assign(ring.style, { left:(r.left - pad) + 'px', top:(r.top - pad) + 'px', width:(r.width + pad * 2) + 'px', height:(r.height + pad * 2) + 'px' });
     const tw = tip.offsetWidth, th = tip.offsetHeight, vw = innerWidth, vh = innerHeight, g = 18;
@@ -115,8 +117,8 @@
     if (!active) return;
     if (e.key === 'Escape') { e.stopPropagation(); finish(); }
   }
-  function finish() {
-    if (active) write(KEY, Array.from(new Set(seen().concat(active.tour.id))));
+  function finish(record) {
+    if (active && record !== false) write(KEY, Array.from(new Set(seen().concat(active.tour.id))));
     active = null;
     if (layer) { cancelAnimationFrame(layer._raf); document.body.classList.remove('guide-on'); document.querySelectorAll('video[data-guide-paused]').forEach(v => { delete v.dataset.guidePaused; v.play().catch(() => {}); }); layer.remove(); layer = null; window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); document.removeEventListener('keydown', onKey, true); }
     setTimeout(check, 300);
